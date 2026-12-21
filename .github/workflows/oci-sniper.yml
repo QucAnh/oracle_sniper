@@ -67,3 +67,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow disable oci-sniper.yml --repo "${{ github.repository }}"
+
+      # GitHub emails the account owner on failed runs. Ending this terminal
+      # run as a failure sends exactly one mail when the instance exists.
+      - name: Notify owner by GitHub email (instance obtained)
+        if: steps.snipe.outputs.done == 'true'
+        run: |
+          echo "Instance obtained. Intentional failure triggers GitHub notification email."
+          exit 1

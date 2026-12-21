@@ -318,7 +318,9 @@ def run():
             except oci.exceptions.ServiceError as err:
                 if is_capacity_error(err):
                     log(f"#{attempt} {size}: out of capacity")
-                    time.sleep(3)
+                    # Pacing matters: back-to-back launch calls draw OCI 429s,
+                    # which used to starve the fallback size entirely.
+                    time.sleep(RETRY_INTERVAL)
                     continue
                 if err.status == 429:
                     log(f"#{attempt} rate limited (429) - backing off")
